@@ -1,29 +1,25 @@
 const express = require('express');
-const { createClient } = require('@supabase/supabase-js');
-const fetch = require('node-fetch');
+const { Pool } = require('pg');
 
 const app = express();
 app.use(express.json());
 
-const supabaseUrl = process.env.SUPABASE_URL || 'https://lplvajatjhoeiywsomk.supabase.co';
-const supabaseKey = process.env.SUPABASE_ANON_KEY;
-
-const supabase = createClient(supabaseUrl, supabaseKey, {
-  auth: { persistSession: false },
-  global: { fetch: fetch }
+// Direct Database Connection via PG Pool
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: { rejectUnauthorized: false }
 });
 
-// Root route check
+// Root Route
 app.get('/', (req, res) => {
-  res.send('MLM Backend Server is Active!');
+  res.send('MLM Backend Server is Working!');
 });
 
-// Fetch all members
+// Fetch all members directly from Postgres
 app.get('/members', async (req, res) => {
   try {
-    const { data, error } = await supabase.from('members').select('*');
-    if (error) return res.status(400).json({ error: error.message });
-    res.json(data);
+    const result = await pool.query('SELECT * FROM members');
+    res.json(result.rows);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
