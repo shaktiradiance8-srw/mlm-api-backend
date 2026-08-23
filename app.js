@@ -4,9 +4,12 @@ const { createClient } = require('@supabase/supabase-js');
 const app = express();
 app.use(express.json());
 
-const supabaseUrl = process.env.SUPABASE_URL;
+const supabaseUrL = process.env.SUPABASE_URL;
 const supabaseKey = process.env.SUPABASE_ANON_KEY;
-const supabase = createClient(supabaseUrl, supabaseKey);
+const supabase = createClient(supabaseUrl, supabaseKey, {
+  auth: { persistSession: false },
+  global: { fetch: (...args) => fetch(...args) }
+});
 
 // Fetch all members
 app.get('/members', async (req, res) => {
